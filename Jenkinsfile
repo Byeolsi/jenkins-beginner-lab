@@ -15,7 +15,7 @@ pipeline {
 
         stage('Identify') {
             steps {
-                echo 'Jenkinsfile revision: v1'
+                echo 'Jenkinsfile revision: v2'
             }
         }
     }
