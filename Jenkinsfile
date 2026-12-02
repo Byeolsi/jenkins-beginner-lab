@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'maven-3'
+    }
+
     options {
         skipDefaultCheckout()
     }
@@ -13,9 +17,28 @@ pipeline {
             }
         }
 
-        stage('Identify') {
+        stage('Build') {
             steps {
-                echo 'Jenkinsfile revision: v2'
+                sh 'mvn -B clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn -B test'
+            }
+            post {
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-*.xml',
+                          allowEmptyResults: true
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh 'mvn -B -DskipTests package'
+                archiveArtifacts artifacts: 'target/jenkins-beginner-lab-1.0.0.jar'
             }
         }
     }
