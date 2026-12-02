@@ -1,16 +1,25 @@
 pipeline {
     agent any
 
-    triggers {
-        pollSCM('H/2 * * * *')
-    }
-
     tools {
         maven 'maven-3'
     }
 
+    parameters {
+        booleanParam(
+            name: 'RUN_EXTENDED_TESTS',
+            defaultValue: false,
+            description: '추가 배송비 테스트를 실행합니다.'
+        )
+    }
+
+    environment {
+        LAB_MODE = 'pipeline-control'
+    }
+
     options {
         skipDefaultCheckout()
+        timeout(time: 20, unit: 'MINUTES')
     }
 
     stages {
@@ -18,32 +27,42 @@ pipeline {
             steps {
                 checkout scm
                 sh 'git rev-parse --short HEAD'
+                echo "LAB_MODE=${env.LAB_MODE}"
+                echo "RUN_EXTENDED_TESTS=${params.RUN_EXTENDED_TESTS == true}"
             }
         }
 
-        stage('Build') {
+        stage('Basic Test') {
             steps {
-                sh 'mvn -B clean compile'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                sh 'mvn -B test'
+                sh 'mvn -B clean -Dtest=ShippingFeeTest test'
             }
             post {
                 always {
-                    junit testResults: 'target/surefire-reports/TEST-*.xml',
+                    junit testResults: 'target/surefire-reports/TEST-lesson.ShippingFeeTest.xml',
                           allowEmptyResults: true
                 }
             }
         }
 
-        stage('Package') {
-            steps {
-                sh 'mvn -B -DskipTests package'
-                archiveArtifacts artifacts: 'target/jenkins-beginner-lab-1.0.0.jar'
+        stage('Extended Test') {
+            when {
+                expression { params.RUN_EXTENDED_TESTS == true }
             }
+            steps {
+                sh 'mvn -B -Dtest=ShippingFeeExtendedTest test'
+            }
+            post {
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-lesson.ShippingFeeExtendedTest.xml',
+                          allowEmptyResults: true
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "BUILD_NUMBER=${env.BUILD_NUMBER}, RESULT=${currentBuild.currentResult}"
         }
     }
 }
