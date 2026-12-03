@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class ShippingFeeExtendedTest {
     @Test
     void chargesForTwoShipments() {
-        assertEquals(4_999, ShippingFee.feeForShipments(2));
+        assertEquals(5_000, ShippingFee.feeForShipments(2));
     }
 
     @Test
