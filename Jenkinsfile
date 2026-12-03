@@ -1,5 +1,7 @@
 pipeline {
-    agent any
+    agent {
+        label 'linux-docker'
+    }
 
     tools {
         maven 'maven-3'
@@ -29,6 +31,27 @@ pipeline {
                 sh 'git rev-parse --short HEAD'
                 echo "LAB_MODE=${env.LAB_MODE}"
                 echo "RUN_EXTENDED_TESTS=${params.RUN_EXTENDED_TESTS == true}"
+            }
+        }
+
+        stage('Workspace Transfer') {
+            steps {
+                script {
+                    def baseWorkspace = pwd()
+
+                    ws("${baseWorkspace}@note-out") {
+                        echo "OUT_WORKSPACE=${pwd()}"
+                        writeFile file: 'agent-check.txt',
+                                  text: "node=${env.NODE_NAME}, build=${env.BUILD_NUMBER}\n"
+                        stash name: 'agent-check', includes: 'agent-check.txt'
+                    }
+
+                    ws("${baseWorkspace}@note-in") {
+                        echo "IN_WORKSPACE=${pwd()}"
+                        unstash 'agent-check'
+                        echo "RESTORED=${readFile('agent-check.txt').trim()}"
+                    }
+                }
             }
         }
 
