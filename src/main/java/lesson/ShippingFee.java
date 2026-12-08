@@ -16,6 +16,6 @@ public class ShippingFee {
         if (orderTotal < 0) {
             throw new IllegalArgumentException("orderTotal must not be negative");
         }
-        return orderTotal > 50_000 ? 0 : standardFee();
+        return orderTotal >= 50_000 ? 0 : standardFee();
     }
 }
