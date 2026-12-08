@@ -16,4 +16,14 @@ class ShippingFeeExtendedTest {
         assertThrows(IllegalArgumentException.class,
                 () -> ShippingFee.feeForShipments(0));
     }
+
+    @Test
+    void chargesShippingBelowThreshold() {
+        assertEquals(2_500, ShippingFee.feeForOrderTotal(49_999));
+    }
+
+    @Test
+    void waivesShippingAtThreshold() {
+        assertEquals(0, ShippingFee.feeForOrderTotal(50_000));
+    }
 }

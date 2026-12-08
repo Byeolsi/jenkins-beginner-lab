@@ -11,4 +11,11 @@ public class ShippingFee {
         }
         return Math.multiplyExact(standardFee(), shipmentCount);
     }
+
+    public static int feeForOrderTotal(int orderTotal) {
+        if (orderTotal < 0) {
+            throw new IllegalArgumentException("orderTotal must not be negative");
+        }
+        return orderTotal >= 50_000 ? 0 : standardFee();
+    }
 }
